@@ -120,8 +120,11 @@ def write_schema(schema_path: Path, schema: dict) -> None:
 
 
 def strip_generated_root_union(types_source: str) -> str:
+    # json-schema-to-typescript emits a throwaway root alias for our union of
+    # models. It renders multi-line for large unions and single-line for small
+    # ones, so match both shapes.
     return re.sub(
-        r"^export type Tmp\w+ =(?:\n  \| [^\n]+)+;\n*",
+        r"^export type Tmp\w+ =[^\n]*(?:\n  \| [^\n]+)*;\n*",
         "",
         types_source,
         count=1,

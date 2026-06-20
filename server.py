@@ -50,6 +50,7 @@ from routers import (
 from routers import twilio_ws_api
 from daras_ai_v2.openapi_tricks import patch_custom_schema_fastapi
 from routers import base_auth
+from widgets import history, home
 
 
 @asynccontextmanager
@@ -100,6 +101,8 @@ app_routers = [
     twilio_ws_api.app,
     gooey_builder.router,
     base_auth.app,
+    history.app,
+    home.app,
 ]
 
 if settings.ENABLE_FIREBASE_AUTH:

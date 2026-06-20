@@ -142,7 +142,7 @@ def global_workspace_selector(user: AppUser, session: dict):
             ),
         )
 
-        from routers.root import home_page
+        from widgets.home import home_page
 
         with gui.div(className="d-xl-none d-inline-block"):
             workspace_selector_link(

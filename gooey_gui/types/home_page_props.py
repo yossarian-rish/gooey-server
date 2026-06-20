@@ -59,6 +59,12 @@ class WorkflowTabData(pydantic.BaseModel):
     cards: list[WorkflowCardData]
 
 
+class SurfaceFilterTabData(pydantic.BaseModel):
+    id: str
+    title: str
+    icon: str | None = None
+
+
 class WorkspaceHeaderData(pydantic.BaseModel):
     name: str
     photo_url: str
@@ -91,6 +97,8 @@ class HomePageProps(pydantic.BaseModel):
     greeting: str | None = None
     workspace_header: WorkspaceHeaderData | None = None
     recent_workflows: list[WorkflowCardData] = []
+    recent_workflow_tabs: list[SurfaceFilterTabData] = []
+    recent_workflows_surface: str = ""
     saved_workflows: list[WorkflowCardData] = []
     saved_workflows_href: str = ""
     workflow_tabs: list[WorkflowTabData] = []

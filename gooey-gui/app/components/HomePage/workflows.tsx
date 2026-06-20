@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { GooeyImg, GooeyVideo } from "~/components/MediaTags";
+import { fetchServerAPI } from "~/fetchServerAPI";
 import { LineClamp } from "~/renderedHTML";
 import { RenderedMarkdown } from "~/renderedMarkdown";
 
@@ -9,11 +10,14 @@ import type {
   ChatPreview,
   IconPreview,
   MediaPreview,
+  SurfaceFilterTabData,
   WorkflowCardData,
   WorkflowTabData,
 } from "@gooey-types/home_page_props";
 
 import { GooeyTooltip } from "../GooeyTooltip";
+
+const RECENT_WORKFLOWS_API = "/__/home/recent-workflows";
 
 export type CardPreview = ChatPreview | MediaPreview | IconPreview;
 
@@ -267,6 +271,94 @@ export function WorkflowPickerCard({ card }: { card: WorkflowCardData }) {
         )}
       </div>
     </a>
+  );
+}
+
+export function RecentWorkflows({
+  initialCards,
+  tabs,
+  activeSurface,
+}: {
+  initialCards: WorkflowCardData[];
+  tabs: SurfaceFilterTabData[];
+  activeSurface: string;
+}) {
+  const [surface, setSurface] = useState(activeSurface);
+  // cache cards per surface so previously loaded data is persisted in react and
+  // only the selected surface is (re)fetched, instead of recomputing the page.
+  const [cardsBySurface, setCardsBySurface] = useState<
+    Record<string, WorkflowCardData[]>
+  >({ [activeSurface]: initialCards });
+
+  const cards = cardsBySurface[surface];
+  const isLoading = cards === undefined;
+
+  const onSelect = async (nextSurface: string) => {
+    if (nextSurface === surface) return;
+    setSurface(nextSurface);
+
+    if (cardsBySurface[nextSurface] !== undefined) return;
+    try {
+      const nextCards = await fetchServerAPI<WorkflowCardData[]>(
+        RECENT_WORKFLOWS_API,
+        { surface: nextSurface }
+      );
+      setCardsBySurface((prev) => ({ ...prev, [nextSurface]: nextCards }));
+    } catch (e) {
+      console.error(e);
+      setCardsBySurface((prev) => ({ ...prev, [nextSurface]: [] }));
+    }
+  };
+
+  return (
+    <section className="mb-5">
+      <h4 className="mb-4">Recent workflows</h4>
+
+      <div className="overflow-auto mb-4 workflow-tab-scroll">
+        <div className="d-inline-flex p-1 rounded-pill gap-1 align-items-center bg-light">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={
+                "btn rounded-pill px-3 py-2 border-0 d-flex align-items-center gap-2 text-body text-nowrap flex-shrink-0 workflow-tab-pill " +
+                (tab.id === surface ? "bg-white active" : "bg-transparent")
+              }
+              onClick={(e) => {
+                onSelect(tab.id);
+                e.currentTarget.scrollIntoView({
+                  behavior: "smooth",
+                  inline: "nearest",
+                  block: "nearest",
+                });
+              }}
+            >
+              {tab.icon && (
+                <span dangerouslySetInnerHTML={{ __html: tab.icon }} />
+              )}
+              {tab.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="d-flex align-items-center gap-2 text-muted small">
+          <span className="spinner-border spinner-border-sm" role="status" />
+          Loading…
+        </div>
+      ) : cards.length === 0 ? (
+        <p className="text-muted small">No workflows here yet.</p>
+      ) : (
+        <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 d-flex align-items-stretch">
+          {cards.map((card, i) => (
+            <div key={`${card.href}-${i}`} className="col">
+              <HistoryWorkflowCard card={card} />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

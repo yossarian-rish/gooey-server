@@ -3,7 +3,7 @@ import "./HomePage.css";
 import { IndustryBrowser } from "./IndustryBrowser";
 import { NewsFeed } from "./NewsFeed";
 import {
-  HistoryWorkflowCard,
+  RecentWorkflows,
   SavedWorkflowCard,
   WorkflowPicker,
 } from "./workflows";
@@ -15,6 +15,8 @@ export function HomePage({
   greeting,
   workspace_header,
   recent_workflows,
+  recent_workflow_tabs,
+  recent_workflows_surface,
   saved_workflows,
   saved_workflows_href,
   workflow_tabs,
@@ -27,16 +29,11 @@ export function HomePage({
       {greeting && <h1 className="mb-5">Welcome, {greeting}.</h1>}
 
       {recent_workflows.length > 0 && (
-        <section className="mb-5">
-          <h4 className="mb-4">Recent workflows</h4>
-          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 d-flex align-items-stretch">
-            {recent_workflows.map((card) => (
-              <div key={card.href} className="col">
-                <HistoryWorkflowCard card={card} />
-              </div>
-            ))}
-          </div>
-        </section>
+        <RecentWorkflows
+          initialCards={recent_workflows}
+          tabs={recent_workflow_tabs}
+          activeSurface={recent_workflows_surface}
+        />
       )}
 
       {saved_workflows.length > 0 && (

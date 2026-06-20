@@ -42,6 +42,11 @@ export interface WorkflowTabData {
   icon: string;
   cards: WorkflowCardData[];
 }
+export interface SurfaceFilterTabData {
+  id: string;
+  title: string;
+  icon: string | null;
+}
 export interface WorkspaceHeaderData {
   name: string;
   photo_url: string;
@@ -69,6 +74,8 @@ export interface HomePageProps {
   greeting: string | null;
   workspace_header: WorkspaceHeaderData | null;
   recent_workflows: WorkflowCardData[];
+  recent_workflow_tabs: SurfaceFilterTabData[];
+  recent_workflows_surface: string;
   saved_workflows: WorkflowCardData[];
   saved_workflows_href: string;
   workflow_tabs: WorkflowTabData[];
