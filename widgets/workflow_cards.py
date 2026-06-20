@@ -33,8 +33,8 @@ def author_from_user(
     if user is None:
         return None
     if current_user is not None and user.uid == current_user.uid:
-        return AuthorData(name="You", photo_url=current_user.photo_url or None)
-    return AuthorData(name=user.display_name or "", photo_url=user.photo_url or None)
+        return AuthorData(name="You", photo_url=user.get_photo())
+    return AuthorData(name=user.full_name(), photo_url=user.get_photo())
 
 
 def author_from_workspace(workspace: Workspace) -> AuthorData:

@@ -10,7 +10,7 @@ from daras_ai_v2.fastapi_tricks import get_route_path
 from daras_ai_v2.meta_content import raw_build_meta_tags
 from daras_ai_v2.urls import paginate_queryset
 from gooey_gui.types.history_page_props import HistoryPageProps, SurfaceTabData
-from gooey_gui.types.home_page_props import WorkflowCardData
+from gooey_gui.types.home_page_props import AuthorData, WorkflowCardData
 from routers.custom_api_router import CustomAPIRouter
 from routers.root import get_og_url_path, page_wrapper
 from widgets.home_surfaces import (
@@ -87,9 +87,9 @@ def _load_history(
     surface: SavedRun.Surface,
     request: Request,
 ) -> tuple[list[WorkflowCardData], str | None]:
-    # uses the ["uid", "workspace", "surface", "-updated_at"] index on SavedRun
+    # uses the ["workspace", "surface", "-updated_at"] index on SavedRun
     qs = SavedRun.objects.filter(
-        uid=user.uid, workspace=workspace, surface=surface
+        workspace=workspace, surface=surface
     ).select_related("parent_version__published_run")
 
     runs, next_cursor = paginate_queryset(
@@ -99,9 +99,21 @@ def _load_history(
         page_size=HISTORY_PAGE_SIZE,
     )
 
-    author = author_from_user(user, current_user=user)
-    cards = [history_card(sr, author=author) for sr in runs]
+    authors = _resolve_authors(runs, current_user=user)
+    cards = [history_card(sr, author=authors.get(sr.uid)) for sr in runs]
     return cards, _load_more_href(request, next_cursor)
+
+
+def _resolve_authors(
+    runs: list[SavedRun], *, current_user: AppUser
+) -> dict[str, AuthorData | None]:
+    # batch-load the run creators so workspace history doesn't N+1 per card
+    uids = {sr.uid for sr in runs if sr.uid}
+    users_by_uid = {u.uid: u for u in AppUser.objects.filter(uid__in=uids)}
+    return {
+        uid: author_from_user(users_by_uid.get(uid), current_user=current_user)
+        for uid in uids
+    }
 
 
 def _build_surface_tabs(
