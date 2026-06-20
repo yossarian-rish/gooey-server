@@ -7,6 +7,7 @@ import requests
 from fastapi import HTTPException
 from starlette.requests import Request
 from starlette.responses import (
+    FileResponse,
     RedirectResponse,
     HTMLResponse,
     PlainTextResponse,
@@ -23,6 +24,11 @@ from daras_ai_v2.user_date_widgets import render_local_dt_attrs
 from routers.custom_api_router import CustomAPIRouter
 
 app = CustomAPIRouter()
+
+
+@app.get("/sovereignty/", include_in_schema=False)
+def sovereign_page():
+    return FileResponse("static/sovereign/sovereign.html")
 
 
 def serve_static_file(request: Request) -> Response | None:
